@@ -167,6 +167,12 @@ void DrawText(const char* text, float x, float y, float scale, int r, int g, int
     ac::Invoke<void>(N::SET_TEXT_SCALE, scale, scale);
     ac::Invoke<void>(N::SET_TEXT_COLOR, r, g, b, 255);
     ac::Invoke<void>(N::DISPLAY_TEXT, (uintptr_t)s, x, y);
+    // The main HUD text queue is suppressed in some gameplay states (the
+    // proven ArthurContracts stack keeps a second copy on the background
+    // queue for exactly this reason). Draw both so the overlay always shows.
+    ac::Invoke<void>(N::BG_SET_TEXT_SCALE, scale, scale);
+    ac::Invoke<void>(N::BG_SET_TEXT_COLOR, r, g, b, 255);
+    ac::Invoke<void>(N::BG_DISPLAY_TEXT, (uintptr_t)s, x, y);
 }
 
 void DrawTextBg(const char* text, float x, float y, float scale, int r, int g, int b) {
@@ -546,8 +552,7 @@ void DrawHud(uint32_t now) {
     // seconds, four frames per 1920px sheet), so every line is short, large,
     // and sits on its own dark plate. Rect x/y are the centre of the plate.
 
-    // Top-left plate: REC, camera id, battery and the Bodycam link.
-    DrawRect(0.190f, 0.100f, 0.370f, 0.160f, 0, 0, 0, 175);
+    // Top-left: REC, camera id, battery and the Bodycam link.
     if ((now / 600) % 2 == 0)
         DrawRect(0.017f, 0.046f, 0.012f, 0.020f, 255, 55, 45, 240);
     DrawText("REC", 0.032f, 0.030f, 0.40f, 255, 70, 60);
@@ -559,8 +564,7 @@ void DrawHud(uint32_t now) {
         snprintf(link, sizeof(link), "BATT %d%% // NO LINK", g_battery);
     DrawText(link, 0.032f, 0.122f, 0.26f, 185, 220, 185);
 
-    // Timestamp plate, top right.
-    DrawRect(0.830f, 0.060f, 0.330f, 0.060f, 0, 0, 0, 175);
+    // Timestamp, top right.
     int h = ac::Invoke<int>(N::GET_CLOCK_HOURS);
     int m = ac::Invoke<int>(N::GET_CLOCK_MINUTES);
     int s = ac::Invoke<int>(N::GET_CLOCK_SECONDS);
@@ -585,17 +589,14 @@ void DrawHud(uint32_t now) {
             snprintf(l2, sizeof(l2), "CODE 3 // %d SUSPECTS", g_call.spawned);
         else
             snprintf(l2, sizeof(l2), "RESPOND // %d M", (int)d);
-        DrawRect(0.500f, 0.235f, 0.580f, 0.105f, 0, 0, 0, 185);
         DrawText(l1, 0.225f, 0.188f, 0.36f, 255, 190, 70);
         DrawText(l2, 0.225f, 0.238f, 0.32f, 240, 240, 240);
         // The in-world marker native crashed on 1.0.1491.50 during the first
         // test (0xC0000005 right after the first call); the distance line above
         // carries the same information until a proven marker call exists.
     } else if (now < g_bannerUntil) {
-        DrawRect(0.500f, 0.235f, 0.580f, 0.105f, 0, 0, 0, 185);
         DrawText(g_banner, 0.225f, 0.188f, 0.36f, 255, 210, 90);
     } else if (!g_shiftActive) {
-        DrawRect(0.500f, 0.235f, 0.520f, 0.080f, 0, 0, 0, 170);
         DrawText("F5 START SHIFT // F7 BODYCAM", 0.260f, 0.205f, 0.30f, 200, 225, 200);
     }
 

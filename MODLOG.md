@@ -62,6 +62,12 @@ Fixes in release 7:
 - The rating plate now lasts 8 s, and the next test call waits 9 s, so the footage can actually see `RATING A/B/C` before the next dispatch.
 - The test-mode auto-start respects `g_nextCallAt` instead of starting a call on the same tick as the rating.
 
+## 2026-12-01 — release 7 test: the overlay plates were covering the text
+
+Release 7 placed the second call correctly at 10 m (suspects at 9–11 m, passive, health stayed 424) and the rating cooldown worked (`CALL CLOSED // NO FOOTAGE // RATING C`, state `rating: "C"`). But a pixel check of a 1280×720 screenshot found the dark plates and zero red/orange/green text pixels: the text was not visible.
+
+The main HUD text queue (`DISPLAY_TEXT`) is suppressed in some gameplay states. The proven ArthurContracts stack keeps a second copy on the background queue (`BG_DISPLAY_TEXT`) for exactly this. Release 8 draws every overlay line on both queues and drops the separate `DRAW_RECT` plates, so a plate cannot cover the text and the background queue carries the contrast.
+
 ## Evidence so far
 
 - ArthurContracts' log on RDR2 1.0.1491.50 proves the native resolver, own-thread registration, ticking, drawing and HUD stack resolve and run in story mode.
