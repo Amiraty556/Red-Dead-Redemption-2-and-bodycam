@@ -51,6 +51,17 @@ The run was then paused for about a minute by the camera-turn input (RDR2 pauses
 - Test mode places the call 10 m due north of the player, on the street the Valentine spawn faces, so the suspects are in frame.
 - The test driver no longer sends camera turns (they cost focus); it clicks the game window, then uses keys only.
 
+## 2026-12-01 — release 6 test: stale spawn and a dead driver
+
+Release 6's first run got into story mode, and the coordinate guard caught the zero-coords case, but the call was still placed from a provisional position: the player was 45 m away by the time the world settled. The close-range second call then spawned two suspects at 10 m with normal combat accuracy; the test driver, standing still, was killed (health 424 → 0) and the footage became a death screen. The test was cancelled.
+
+Fixes in release 7:
+
+- Test mode waits for `IS_PLAYER_CONTROL_ON` plus 1.5 s before starting the shift, so the player position is final.
+- Test-mode suspects are armed but passive (accuracy 0, shoot rate 0, non-temporary events blocked, no combat task). Normal play keeps the firefight.
+- The rating plate now lasts 8 s, and the next test call waits 9 s, so the footage can actually see `RATING A/B/C` before the next dispatch.
+- The test-mode auto-start respects `g_nextCallAt` instead of starting a call on the same tick as the rating.
+
 ## Evidence so far
 
 - ArthurContracts' log on RDR2 1.0.1491.50 proves the native resolver, own-thread registration, ticking, drawing and HUD stack resolve and run in story mode.

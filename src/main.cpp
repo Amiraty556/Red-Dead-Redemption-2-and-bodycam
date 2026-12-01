@@ -98,6 +98,7 @@ bool g_loggedOnline = false;
 uint64_t g_ticks = 0;
 bool g_worldReady = false;
 uint32_t g_worldReadyAt = 0;
+uint32_t g_controlOnAt = 0;
 int g_drawFrames = 0;
 
 bool g_bodycamOn = true;
@@ -345,7 +346,7 @@ void ResolveCall(bool abandoned, uint32_t now) {
         snprintf(line, sizeof(line), "CALL CLOSED // NO FOOTAGE // RATING C");
     else
         snprintf(line, sizeof(line), "CODE 4 // FOOTAGE RATING %s", letter);
-    Banner(line, now, 7000);
+    Banner(line, now, 8000);
     AC_LOG("call: resolved abandoned=%d elapsed=%ums damage=%d rating=%s",
            (int)abandoned, elapsed, damage, letter);
     ReleaseSuspects();
@@ -389,11 +390,19 @@ void SpawnSuspects(uint32_t now) {
         }
         ac::Invoke<void>(N::SET_PED_RELATIONSHIP_GROUP_HASH, ped, group);
         ac::Invoke<uint32_t>(N::GIVE_WEAPON_TO_PED, ped, weapon, 60, 1, 0, 0, 0, 0.0f, 0.0f, 0, 1, 0.0f, 0);
-        ac::Invoke<void>(N::SET_PED_ACCURACY, ped, 35);
-        ac::Invoke<void>(N::SET_PED_SHOOT_RATE, ped, 90);
-        ac::Invoke<void>(N::SET_PED_KEEP_TASK, ped, 1);
-        ac::Invoke<void>(N::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS, ped, 1);
-        ac::Invoke<void>(N::TASK_COMBAT_PED, ped, playerPed, 0, 0);
+        if (g_testMode) {
+            // Test footage needs armed suspects on scene, not a firefight
+            // that kills a driver who is not playing back.
+            ac::Invoke<void>(N::SET_PED_ACCURACY, ped, 0);
+            ac::Invoke<void>(N::SET_PED_SHOOT_RATE, ped, 0);
+            ac::Invoke<void>(N::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS, ped, 1);
+        } else {
+            ac::Invoke<void>(N::SET_PED_ACCURACY, ped, 35);
+            ac::Invoke<void>(N::SET_PED_SHOOT_RATE, ped, 90);
+            ac::Invoke<void>(N::SET_PED_KEEP_TASK, ped, 1);
+            ac::Invoke<void>(N::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS, ped, 1);
+            ac::Invoke<void>(N::TASK_COMBAT_PED, ped, playerPed, 0, 0);
+        }
         g_call.suspect[i] = ped;
         spawned++;
         AC_LOG("spawn: suspect %d ped=0x%X at %.1f %.1f %.1f", i, ped, x, y, z);
@@ -511,7 +520,7 @@ void UpdateCall(uint32_t now) {
         if (g_testMode && now - g_call.engagedAt > 30000) {
             AC_LOG("test: closing call after 30s for footage");
             ResolveCall(true, now);
-            g_nextCallAt = now + 5000;
+            g_nextCallAt = now + 9000;
             return;
         }
     }
@@ -790,8 +799,19 @@ void OnTick() {
     }
 
     if (g_testMode) {
-        if (!g_shiftActive && now - g_worldReadyAt > 2500) StartShift(now);
-        if (g_shiftActive && !g_call.active && now - g_worldReadyAt > 4500) BeginCall(now);
+        // Wait until the player has had control for a moment: world-ready
+        // fires during the loading screen, when the coords are still moving.
+        int player = (int)ac::Invoke<uint32_t>(N::PLAYER_ID);
+        if (ac::Invoke<int>(N::IS_PLAYER_CONTROL_ON, player))
+            g_controlOnAt = g_controlOnAt ? g_controlOnAt : now;
+        else
+            g_controlOnAt = 0;
+        if (g_controlOnAt && now - g_controlOnAt > 1500) {
+            if (!g_shiftActive) StartShift(now);
+            if (g_shiftActive && !g_call.active && now - g_worldReadyAt > 4500 &&
+                now >= g_nextCallAt)
+                BeginCall(now);
+        }
     }
 
     UpdateCall(now);
