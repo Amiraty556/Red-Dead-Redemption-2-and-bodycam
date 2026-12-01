@@ -1,0 +1,13 @@
+{
+  "columns": ["id", "key", "value", "verified", "evidence"],
+  "rows": [
+    {"id": "manifest", "key": "manifest_rel", "value": "Manifest_UFSFiles_Win64.txt", "verified": true, "evidence": "present in the local Bodycam install"},
+    {"id": "weapon_root", "key": "weapon_root", "value": "BodycamWeapons/Guns/", "verified": true, "evidence": "weapon folders found under this prefix in the manifest"},
+    {"id": "weapon_sets", "key": "observed_weapon_sets", "value": "56 (this build; the mod logs the player's own count)", "verified": true, "evidence": "parsed from the local manifest on 2026-12-01"},
+    {"id": "discovery", "key": "install_discovery", "value": "Steam registry SteamPath + steamapps/libraryfolders.vdf", "verified": true, "evidence": "same discovery shape as the proven ArthurContracts install reader"},
+    {"id": "runtime_read", "key": "runtime_read", "value": "manifest file names only", "verified": true, "evidence": "the mod opens the manifest read-only and extracts folder names"},
+    {"id": "assets", "key": "shipped_assets", "value": "none", "verified": true, "evidence": "no Bodycam files, models, textures, audio or icons are copied or shipped"},
+    {"id": "audio", "key": "shipped_audio", "value": "none", "verified": true, "evidence": "RDR2's own weapon and world audio is used"},
+    {"id": "models", "key": "shipped_models", "value": "none", "verified": true, "evidence": "RDR2 ped and weapon models are used; UE5 assets cannot load in RAGE"}
+  ]
+}

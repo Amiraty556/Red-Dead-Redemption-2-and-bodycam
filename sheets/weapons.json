@@ -1,0 +1,11 @@
+{
+  "columns": ["id", "bodycamName", "rdr2Weapon", "role", "handlingNote", "verified", "source"],
+  "rows": [
+    {"id": "w_pistol", "bodycamName": "Glock17", "rdr2Weapon": "WEAPON_PISTOL_M1899", "role": "player sidearm", "handlingNote": "fast semi-auto, close quarters", "verified": true, "source": "Bodycam manifest folder + RDR2 weapon list"},
+    {"id": "w_repeater", "bodycamName": "M4A1", "rdr2Weapon": "WEAPON_REPEATER_WINCHESTER", "role": "player primary", "handlingNote": "Lancaster Repeater in-game; shouldered carbine feel, quick follow-up", "verified": true, "source": "Bodycam manifest folder + RDR2 weapon list (Lancaster = WEAPON_REPEATER_WINCHESTER)"},
+    {"id": "w_shotgun", "bodycamName": "BenelliM2", "rdr2Weapon": "WEAPON_SHOTGUN_SEMIAUTO", "role": "player breaching gun", "handlingNote": "close-range punch, fast cycle", "verified": true, "source": "Bodycam manifest folder + RDR2 weapon list"},
+    {"id": "w_revolver", "bodycamName": "Revolver", "rdr2Weapon": "WEAPON_REVOLVER_CATTLEMAN", "role": "suspect sidearm", "handlingNote": "slow, heavy hit", "verified": true, "source": "Bodycam manifest folder + RDR2 weapon list"},
+    {"id": "w_rifle", "bodycamName": "Dragunov", "rdr2Weapon": "WEAPON_RIFLE_BOLTACTION", "role": "roster reference only", "handlingNote": "single shot, long range", "verified": true, "source": "Bodycam manifest folder + RDR2 weapon list"},
+    {"id": "w_knife", "bodycamName": "M9_Knife", "rdr2Weapon": "WEAPON_MELEE_KNIFE", "role": "roster reference only", "handlingNote": "silent, close", "verified": true, "source": "Bodycam manifest folder + RDR2 weapon list"}
+  ]
+}

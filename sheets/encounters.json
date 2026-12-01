@@ -1,0 +1,9 @@
+{
+  "columns": ["id", "callType", "suspects", "weaponRef", "spawnRadiusM", "engageRadiusM", "timeoutS", "ratingFastS", "ratingSlowS", "notes", "verified"],
+  "rows": [
+    {"id": "call_armed", "callType": "ARMED DISTURBANCE", "suspects": 2, "weaponRef": "w_revolver", "spawnRadiusM": 55, "engageRadiusM": 18, "timeoutS": 180, "ratingFastS": 25, "ratingSlowS": 45, "notes": "two armed suspects near the call point; clear fast for an A", "verified": true},
+    {"id": "call_suspicious", "callType": "SUSPICIOUS PERSON", "suspects": 2, "weaponRef": "w_revolver", "spawnRadiusM": 55, "engageRadiusM": 18, "timeoutS": 180, "ratingFastS": 25, "ratingSlowS": 45, "notes": "same spawn rule, different dispatch text", "verified": true},
+    {"id": "call_fight", "callType": "FIGHT IN PROGRESS", "suspects": 2, "weaponRef": "w_revolver", "spawnRadiusM": 55, "engageRadiusM": 18, "timeoutS": 180, "ratingFastS": 25, "ratingSlowS": 45, "notes": "same spawn rule, different dispatch text", "verified": true},
+    {"id": "call_shots", "callType": "SHOTS FIRED", "suspects": 2, "weaponRef": "w_revolver", "spawnRadiusM": 55, "engageRadiusM": 18, "timeoutS": 180, "ratingFastS": 25, "ratingSlowS": 45, "notes": "same spawn rule, different dispatch text", "verified": true}
+  ]
+}

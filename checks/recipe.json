@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "mode": "installed",
+  "games": [
+    {"slug": "red-dead-redemption-2", "role": "primary"},
+    {"slug": "custom-bodycam", "role": "companion"}
+  ],
+  "components": [
+    {"id": "main", "fileName": "BodycamCounty-1.0.0.zip", "label": "Bodycam County mod", "kind": "main", "required": true}
+  ],
+  "requirements": [
+    {"kind": "loader", "id": "ultimate-asi-loader"}
+  ],
+  "mappings": [
+    {"component": "main", "from": "BodycamCounty.asi", "to": "{game}"}
+  ],
+  "launch": {"kind": "game"},
+  "runtimeData": ["{localappdata}/BodycamCounty"],
+  "test": {
+    "minutes": 3,
+    "checks": ["bodycam-linked", "overlay-drawn", "first-person", "call-started", "suspects-spawned"]
+  },
+  "notes": {
+    "beforeInstall": "Red Dead Redemption 2 (story mode) and Bodycam must be installed. Bodycam is only read, never modified: the mod opens its manifest to count the weapons the player owns.",
+    "firstLaunch": "Start story mode, then press F5 to start a shift. F6 requests a call, F7 toggles the bodycam lens and overlay, F8 closes the current call."
+  }
+}
