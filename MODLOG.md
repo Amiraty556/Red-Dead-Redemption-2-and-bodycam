@@ -40,6 +40,17 @@ Fixes in the next build:
 
 The second and third runs of `cde288ba` were cancelled (they used the old build), and the test was restarted on release 5.
 
+## 2026-12-01 — release 5 test: call point bug and pause
+
+Release 5's first run reached story mode at 2:24, but the first call was placed at the world origin (`16.5, 7.2, 1.0`) because `GET_ENTITY_COORDS` still returned zero when the test mode started the call 2 s after world-ready. The player was in Valentine, 1.8 km away, so no suspects spawned. Closing the call with F8 and requesting a new one with F6 placed it correctly at 10 m and spawned both suspects.
+
+The run was then paused for about a minute by the camera-turn input (RDR2 pauses on focus loss), so the footage had a long menu section; the test was cancelled rather than reviewed. Fixes in release 6:
+
+- `BeginCall` refuses to place a call while the player coords are still zero and retries a second later.
+- Test mode waits 2.5 s / 4.5 s after world-ready again (the timings that worked in the previous test).
+- Test mode places the call 10 m due north of the player, on the street the Valentine spawn faces, so the suspects are in frame.
+- The test driver no longer sends camera turns (they cost focus); it clicks the game window, then uses keys only.
+
 ## Evidence so far
 
 - ArthurContracts' log on RDR2 1.0.1491.50 proves the native resolver, own-thread registration, ticking, drawing and HUD stack resolve and run in story mode.

@@ -413,10 +413,23 @@ void BeginCall(uint32_t now) {
     int ped = (int)ac::Invoke<uint64_t>(N::PLAYER_PED_ID);
     if (!ped) return;
     Vec3 pc = GetCoords(ped);
+    if (fabsf(pc.x) < 0.01f && fabsf(pc.y) < 0.01f) {
+        AC_LOG("call: player coords not ready, retrying");
+        g_nextCallAt = now + 1000;
+        return;
+    }
     float ang = (float)(rand() % 628) / 100.0f;
     float dist = g_testMode ? 10.0f : 55.0f + (float)(rand() % 25);
-    float x = pc.x + cosf(ang) * dist;
-    float y = pc.y + sinf(ang) * dist;
+    float x, y;
+    if (g_testMode) {
+        // The Valentine spawn faces north; put the call straight ahead so
+        // the test footage always shows the suspects.
+        x = pc.x;
+        y = pc.y + dist;
+    } else {
+        x = pc.x + cosf(ang) * dist;
+        y = pc.y + sinf(ang) * dist;
+    }
     float z = pc.z;
     float gz = 0.0f;
     if (!GroundAt(x, y, pc.z + 60.0f, gz) && !GroundAt(x, y, pc.z + 10.0f, gz)) {
@@ -777,8 +790,8 @@ void OnTick() {
     }
 
     if (g_testMode) {
-        if (!g_shiftActive && now - g_worldReadyAt > 1000) StartShift(now);
-        if (g_shiftActive && !g_call.active && now - g_worldReadyAt > 2000) BeginCall(now);
+        if (!g_shiftActive && now - g_worldReadyAt > 2500) StartShift(now);
+        if (g_shiftActive && !g_call.active && now - g_worldReadyAt > 4500) BeginCall(now);
     }
 
     UpdateCall(now);
