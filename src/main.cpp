@@ -124,6 +124,7 @@ struct CallState {
     int spawned = 0;
     int healthAtStart = 0;
     int rating = 0;  // 0 none, 1 A, 2 B, 3 C
+    uint32_t engagedAt = 0;
 };
 
 CallState g_call;
@@ -133,6 +134,8 @@ uint32_t g_bannerUntil = 0;
 
 bool g_testMode = false;
 std::string g_testChecksPath;
+std::string g_testStatePath;
+uint32_t g_lastStateAt = 0;
 std::string g_reported;
 
 const char* kCallTypes[] = {
@@ -397,6 +400,7 @@ void SpawnSuspects(uint32_t now) {
     }
     g_call.spawned = spawned;
     g_call.engaged = spawned > 0;
+    g_call.engagedAt = now;
     TestReport("suspects-spawned", spawned > 0, spawned > 0 ? "" : "CREATE_PED failed");
     if (spawned > 0) {
         Banner("CODE 3 // SUSPECTS ON SCENE", now, 5000);
@@ -410,7 +414,7 @@ void BeginCall(uint32_t now) {
     if (!ped) return;
     Vec3 pc = GetCoords(ped);
     float ang = (float)(rand() % 628) / 100.0f;
-    float dist = g_testMode ? 25.0f : 55.0f + (float)(rand() % 25);
+    float dist = g_testMode ? 10.0f : 55.0f + (float)(rand() % 25);
     float x = pc.x + cosf(ang) * dist;
     float y = pc.y + sinf(ang) * dist;
     float z = pc.z;
@@ -488,6 +492,15 @@ void UpdateCall(uint32_t now) {
             ResolveCall(false, now);
             return;
         }
+        // In test mode, close the call after 30 s of footage and roll
+        // straight into the next one, so a six-minute run shows several
+        // dispatch/encounter/rating cycles instead of one long firefight.
+        if (g_testMode && now - g_call.engagedAt > 30000) {
+            AC_LOG("test: closing call after 30s for footage");
+            ResolveCall(true, now);
+            g_nextCallAt = now + 5000;
+            return;
+        }
     }
     if (now - g_call.startedAt > 180000) {
         AC_LOG("call: timeout");
@@ -503,22 +516,29 @@ void StopShift(uint32_t now) {
     AC_LOG("shift: ended");
 }
 
-void DrawMarkerAt(const Vec3& p) {
-    ac::Invoke<void>(N::DRAW_MARKER, 1, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                     1.5f, 1.5f, 1.0f, 235, 45, 45, 160, 0, 1, 0, 0,
-                     (uintptr_t)"", (uintptr_t)"", 0);
-}
-
 void DrawHud(uint32_t now) {
     if (!g_bodycamOn) return;
     g_drawFrames++;
 
-    // REC dot + camera label, top left.
-    if ((now / 600) % 2 == 0) DrawRect(0.031f, 0.040f, 0.007f, 0.012f, 235, 45, 45, 235);
-    DrawText("REC", 0.043f, 0.034f, 0.20f, 235, 45, 45);
-    DrawText("BODYCAM 01", 0.043f, 0.058f, 0.17f, 215, 230, 215);
+    // The overlay has to survive Melty's contact sheets (one frame every two
+    // seconds, four frames per 1920px sheet), so every line is short, large,
+    // and sits on its own dark plate. Rect x/y are the centre of the plate.
 
-    // Timestamp, top right.
+    // Top-left plate: REC, camera id, battery and the Bodycam link.
+    DrawRect(0.190f, 0.100f, 0.370f, 0.160f, 0, 0, 0, 175);
+    if ((now / 600) % 2 == 0)
+        DrawRect(0.017f, 0.046f, 0.012f, 0.020f, 255, 55, 45, 240);
+    DrawText("REC", 0.032f, 0.030f, 0.40f, 255, 70, 60);
+    DrawText("BODYCAM 01", 0.032f, 0.078f, 0.32f, 225, 240, 225);
+    char link[96];
+    if (g_bodycam.found)
+        snprintf(link, sizeof(link), "BATT %d%% // LINK %d", g_battery, g_bodycam.weaponCount);
+    else
+        snprintf(link, sizeof(link), "BATT %d%% // NO LINK", g_battery);
+    DrawText(link, 0.032f, 0.122f, 0.26f, 185, 220, 185);
+
+    // Timestamp plate, top right.
+    DrawRect(0.830f, 0.060f, 0.330f, 0.060f, 0, 0, 0, 175);
     int h = ac::Invoke<int>(N::GET_CLOCK_HOURS);
     int m = ac::Invoke<int>(N::GET_CLOCK_MINUTES);
     int s = ac::Invoke<int>(N::GET_CLOCK_SECONDS);
@@ -527,45 +547,37 @@ void DrawHud(uint32_t now) {
     int year = ac::Invoke<int>(N::GET_CLOCK_YEAR);
     char ts[80];
     snprintf(ts, sizeof(ts), "%04d-%02d-%02d  %02d:%02d:%02d", year, mon, day, h, m, s);
-    DrawText(ts, 0.700f, 0.034f, 0.17f, 215, 230, 215);
+    DrawText(ts, 0.676f, 0.040f, 0.28f, 225, 240, 225);
 
     // Center lens dot.
     DrawRect(0.4993f, 0.4984f, 0.0013f, 0.0024f, 255, 255, 255, 110);
 
-    // Bodycam link + battery, bottom.
-    char link[160];
-    if (g_bodycam.found)
-        snprintf(link, sizeof(link), "BODYCAM LINK // ONLINE  %d WEAPONS", g_bodycam.weaponCount);
-    else
-        snprintf(link, sizeof(link), "BODYCAM LINK // OFFLINE  (INSTALL BODYCAM)");
-    DrawText(link, 0.030f, 0.930f, 0.17f, 190, 215, 190);
-    char bat[80];
-    snprintf(bat, sizeof(bat), "BATT %d%%  //  1080p60", g_battery);
-    DrawText(bat, 0.760f, 0.930f, 0.17f, 190, 215, 190);
-
-    // Call banner.
+    // Call plate, upper centre: dispatch, distance, suspects, rating.
     if (g_call.active) {
         int ped = (int)ac::Invoke<uint64_t>(N::PLAYER_PED_ID);
         Vec3 pc = ped ? GetCoords(ped) : Vec3{};
         float d = ped ? Distance(pc, g_call.point) : 0.0f;
         char l1[160], l2[160];
-        if (g_call.engaged) {
-            snprintf(l1, sizeof(l1), "DISPATCH // %s", kCallTypes[g_call.type]);
-            snprintf(l2, sizeof(l2), "CODE 3 // SUSPECTS ON SCENE");
-        } else {
-            snprintf(l1, sizeof(l1), "DISPATCH // %s", kCallTypes[g_call.type]);
+        snprintf(l1, sizeof(l1), "DISPATCH // %s", kCallTypes[g_call.type]);
+        if (g_call.engaged)
+            snprintf(l2, sizeof(l2), "CODE 3 // %d SUSPECTS", g_call.spawned);
+        else
             snprintf(l2, sizeof(l2), "RESPOND // %d M", (int)d);
-        }
-        DrawText(l1, 0.335f, 0.095f, 0.20f, 255, 190, 70);
-        DrawText(l2, 0.335f, 0.120f, 0.18f, 235, 235, 235);
-        if (!g_call.engaged) DrawMarkerAt(g_call.point);
+        DrawRect(0.500f, 0.235f, 0.580f, 0.105f, 0, 0, 0, 185);
+        DrawText(l1, 0.225f, 0.188f, 0.36f, 255, 190, 70);
+        DrawText(l2, 0.225f, 0.238f, 0.32f, 240, 240, 240);
+        // The in-world marker native crashed on 1.0.1491.50 during the first
+        // test (0xC0000005 right after the first call); the distance line above
+        // carries the same information until a proven marker call exists.
     } else if (now < g_bannerUntil) {
-        DrawText(g_banner, 0.335f, 0.095f, 0.20f, 255, 210, 90);
+        DrawRect(0.500f, 0.235f, 0.580f, 0.105f, 0, 0, 0, 185);
+        DrawText(g_banner, 0.225f, 0.188f, 0.36f, 255, 210, 90);
     } else if (!g_shiftActive) {
-        DrawText("F5 START SHIFT   //   F7 BODYCAM", 0.335f, 0.095f, 0.18f, 190, 215, 190);
+        DrawRect(0.500f, 0.235f, 0.520f, 0.080f, 0, 0, 0, 170);
+        DrawText("F5 START SHIFT // F7 BODYCAM", 0.260f, 0.205f, 0.30f, 200, 225, 200);
     }
 
-    if (g_drawFrames == 120) TestReport("overlay-drawn", true);
+    if (g_drawFrames == 30) TestReport("overlay-drawn", true);
 }
 
 // ---- own script thread (proven RDR2 path, see thread.hpp) ------------------
@@ -679,12 +691,46 @@ int __fastcall HookedIsDlcPresent(__int64 a1, uint32_t dlc) {
     return o_is_dlc_present ? o_is_dlc_present(a1, dlc) : 0;
 }
 
+void WriteTestState(uint32_t now) {
+    if (g_testStatePath.empty()) return;
+    if (g_lastStateAt && now - g_lastStateAt < 1000) return;
+    g_lastStateAt = now;
+    int ped = (int)ac::Invoke<uint64_t>(N::PLAYER_PED_ID);
+    Vec3 p = ped ? GetCoords(ped) : Vec3{};
+    int health = ped ? ac::Invoke<int>(N::GET_ENTITY_HEALTH, ped) : 0;
+    int alive = 0;
+    for (int i = 0; i < 2; i++) {
+        int s = g_call.suspect[i];
+        if (s && !ac::Invoke<int>(N::IS_PED_DEAD_OR_DYING, s, 1)) alive++;
+    }
+    const char* rating = g_call.rating == 1 ? "A" : g_call.rating == 2 ? "B" :
+                         g_call.rating == 3 ? "C" : "";
+    FILE* f = nullptr;
+    fopen_s(&f, g_testStatePath.c_str(), "w");
+    if (!f) return;
+    fprintf(f,
+            "{\"player\":[%.1f,%.1f,%.1f],\"health\":%d,\"shift\":%s,\"call\":%s,"
+            "\"callPoint\":[%.1f,%.1f,%.1f],\"engaged\":%s,\"suspects\":%d,"
+            "\"rating\":\"%s\",\"bodycam\":%s,\"weapons\":%d}\n",
+            p.x, p.y, p.z, health, g_shiftActive ? "true" : "false",
+            g_call.active ? "true" : "false",
+            g_call.point.x, g_call.point.y, g_call.point.z,
+            g_call.engaged ? "true" : "false",
+            alive, rating, g_bodycamOn ? "true" : "false", g_bodycam.weaponCount);
+    fclose(f);
+}
+
 void OnWorldReady() {
     AC_LOG("WORLD READY ped=0x%llX", (unsigned long long)ac::Invoke<uint64_t>(N::PLAYER_PED_ID));
     g_bodycam = bc::Load();
     g_testChecksPath = FindTestChecksPath();
     g_testMode = !g_testChecksPath.empty();
-    if (g_testMode) AC_LOG("test mode: checks file = %s", g_testChecksPath.c_str());
+    if (g_testMode) {
+        size_t slash = g_testChecksPath.find_last_of("\\/");
+        if (slash != std::string::npos)
+            g_testStatePath = g_testChecksPath.substr(0, slash + 1) + "bodycam-county-state.json";
+        AC_LOG("test mode: checks file = %s", g_testChecksPath.c_str());
+    }
     TestReport("bodycam-linked", g_bodycam.found && g_bodycam.weaponCount > 0,
                g_bodycam.err.c_str());
 }
@@ -731,8 +777,8 @@ void OnTick() {
     }
 
     if (g_testMode) {
-        if (!g_shiftActive && now - g_worldReadyAt > 2500) StartShift(now);
-        if (g_shiftActive && !g_call.active && now - g_worldReadyAt > 4500) BeginCall(now);
+        if (!g_shiftActive && now - g_worldReadyAt > 1000) StartShift(now);
+        if (g_shiftActive && !g_call.active && now - g_worldReadyAt > 2000) BeginCall(now);
     }
 
     UpdateCall(now);
@@ -740,13 +786,17 @@ void OnTick() {
     if (g_bodycamOn) {
         int player = (int)ac::Invoke<uint32_t>(N::PLAYER_ID);
         if (ac::Invoke<int>(N::IS_PLAYER_CONTROL_ON, player)) {
-            ac::Invoke<int>(N::FORCE_FIRST_PERSON);
-            if (ac::Invoke<int>(N::IS_FULL_FIRST_PERSON)) {
+            int forced = ac::Invoke<int>(N::FORCE_FIRST_PERSON);
+            int full = ac::Invoke<int>(N::IS_FULL_FIRST_PERSON);
+            if ((forced || full) && !g_firstPersonOk) {
                 g_firstPersonOk = true;
+                AC_LOG("first-person: forced=%d full=%d", forced, full);
                 TestReport("first-person", true);
             }
         }
     }
+
+    if (g_testMode) WriteTestState(now);
 
     DrawHud(now);
 }

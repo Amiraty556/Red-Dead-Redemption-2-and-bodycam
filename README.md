@@ -14,7 +14,7 @@
 
 - **Bodycam lens.** While the bodycam is on, the camera is forced into RDR2's first-person view every frame, with a centre lens dot and a recording overlay.
 - **REC overlay.** Blinking REC dot, camera id, in-game date and time, Bodycam link status, a slowly draining battery, and a 1080p60 label.
-- **The call loop.** Press `F5` to start a shift. Dispatch sends you to one of four call types; a red marker shows the spot. Get within 18 m and two armed suspects spawn and engage. Clear them for a **footage rating**: A for fast and clean, B for slower or bloodied, C for abandoned or overlong.
+- **The call loop.** Press `F5` to start a shift. Dispatch sends you to one of four call types; the HUD shows the distance to the spot. Get within 18 m and two armed suspects spawn and engage. Clear them for a **footage rating**: A for fast and clean, B for slower or bloodied, C for abandoned or overlong.
 - **Bodycam roster link.** The mod finds your Bodycam install through Steam and reads `Manifest_UFSFiles_Win64.txt`. It counts the weapon sets you own and shows the count in the HUD. In the build tested: 56 sets.
 - **Bodycam-flavoured loadout.** Bodycam's close-quarters roster is mapped onto RDR2's closest guns: M1899 pistol (Glock 17), Lancaster repeater (M4A1), semi-auto shotgun (Benelli M2), Cattleman revolver for suspects. Slightly faster movement and a small player damage boost keep the pace close.
 - **Story mode only.** The mod idles when Red Dead Online is detected.
@@ -101,4 +101,4 @@ Delete `BodycamCounty.asi` from the RDR2 folder. Melty's uninstall does this for
 
 ## License
 
-MIT for this project's code. Third-party notices are in `CREDITS.md`. Game assets remain their owners'; nothing from either game is redistributed.
+MIT for this project's code: use it, fork it, remix it, ship it. **If you remix or reuse it, credit Amiraty556 (the original creator), link to the original project, and keep the MIT copyright notice** - that is the one condition, and it is spelled out in `NOTICE`. Third-party notices are in `CREDITS.md`. Game assets remain their owners'; nothing from either game is redistributed.

@@ -2,6 +2,11 @@
 
 Bodycam County is an unofficial, non-commercial fan mod. It is not affiliated with Rockstar Games or Reissad Studio.
 
+## Project
+
+- **Bodycam County** — created by **Amiraty556**. MIT licensed. Remixes and forks must credit Amiraty556 and keep the MIT notice.
+- **AI collaboration** — built by an AI agent (OpenCode, DeepSeek V4.1 Flash Free) from the creator's design, on the creator's PC.
+
 ## Games
 
 - **Red Dead Redemption 2** — Rockstar Games. The host game. Its world, peds, weapons, audio and UI remain Rockstar's; this project ships none of them.

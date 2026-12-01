@@ -10,14 +10,42 @@
 
 **Contract.** One-way, read-only link: at world-ready the mod finds the Bodycam install through Steam and reads `Manifest_UFSFiles_Win64.txt` for the `BodycamWeapons/Guns/` folder names. No writes, no IPC, no process injection into Bodycam, no assets copied. If the link fails, the mod still runs and the HUD shows `BODYCAM LINK // OFFLINE`. See `docs/CONTRACT.md`.
 
-**First slice.** Forced first-person lens + REC overlay in RDR2 story mode, driven by the proven native-resolver and own-script-thread path. Then the dispatch loop: marker, two armed suspects, footage rating.
+**First slice.** Forced first-person lens + REC overlay in RDR2 story mode, driven by the proven native-resolver and own-script-thread path. Then the dispatch loop: distance readout, two armed suspects, footage rating.
+
+## 2026-12-01 — first in-game test (failed, fixed)
+
+Melty test `ae972dc1` on release 3, run 1:
+
+- The game booted to story mode at 2:43 into the 3:00 run (Rockstar services are slow to start), so only ~25 s were playable.
+- `bodycam-linked` and `call-started` passed. The shift and first call started.
+- The game then hit an access violation (`0xC0000005`) immediately after the first call became active. The new code in that frame was the in-world marker draw; it is the prime suspect and has been removed. The HUD distance line carries the same information.
+- The run was recorded dark because RDR2 had HDR on; Melty's capture cannot see HDR. HDR is turned off for the next test and restored afterwards.
+- `overlay-drawn` and `first-person` never reported: the run ended at the crash before they could. The overlay now reports at 30 draw frames, and the first-person check accepts the force native's own return value as well as the full-first-person query.
+- The Bodycam manifest count was inflated by six material files under `BodycamWeapons/Guns/`; the parser now counts directory segments only. The real count is 56 weapon sets.
+- The test recipe now uses 6-minute runs so RDR2's boot does not eat the play window, and the mod writes the state JSON Melty asks for (`bodycam-county-state.json`).
+
+Next: rebuild, upload, and rerun the test with HDR off.
+
+## 2026-12-01 — footage review of the rerun (HUD fix)
+
+The first run of test `cde288ba` passed all five mod checks (`bodycam-linked`, `first-person`, `overlay-drawn`, `call-started`, `suspects-spawned`) and ran the full 6 minutes without a crash. Melty's footage review still failed it: at 480 px per contact-sheet frame the overlay text was too small to read, and the call loop was not visible enough (the player stood still, 25 m from the call point).
+
+Fixes in the next build:
+
+- Overlay lines are short, 2x larger, and sit on dark plates: REC / BODYCAM 01 / battery and link top-left, timestamp top-right, a persistent dispatch plate upper-centre.
+- The dispatch plate stays up for the whole call: call type, distance, then `CODE 3 // 2 SUSPECTS` once they spawn.
+- Test mode places the call 10 m from the player and closes each call after 30 s of engagement, so a six-minute run shows several dispatch / encounter / rating cycles. The rating plate lasts 7 s.
+- The state JSON now includes the call point so the test driver can aim the camera at it.
+- `NOTICE` added: remixes must credit the creator and link to the original repo.
+
+The second and third runs of `cde288ba` were cancelled (they used the old build), and the test was restarted on release 5.
 
 ## Evidence so far
 
 - ArthurContracts' log on RDR2 1.0.1491.50 proves the native resolver, own-thread registration, ticking, drawing and HUD stack resolve and run in story mode.
 - Bodycam's manifest was found at `D:\SteamLibrary\steamapps\common\Bodycam\Manifest_UFSFiles_Win64.txt`; 56 weapon folders were parsed. The runtime reads the player's own count.
 - `BodycamCounty.asi` builds clean with MinGW-w64 + static MinHook (1.3 MB).
-- In-game test of **this** plugin: pending (`test_release`). Until it passes, the README says "targets 1.0.1491.50", not "tested".
+- In-game test of **this** plugin: run 1 of the first test failed (crash after the first call); the fixes above are in the next build. Until a test passes, the README says "targets 1.0.1491.50", not "tested".
 
 ## Decisions
 

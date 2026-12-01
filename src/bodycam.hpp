@@ -150,6 +150,9 @@ inline BodycamInfo Load() {
         pos += needle.size();
         size_t end = data.find_first_of("/\r\n", pos);
         if (end == std::string::npos) break;
+        // Only a directory segment is a weapon set. Files directly under Guns/
+        // (materials, FOV assets) end at a tab or newline, not a slash.
+        if (data[end] != '/') { pos = end; continue; }
         std::string name = data.substr(pos, end - pos);
         if (!name.empty() && name != "00_Icon" && name != "Ammunition") {
             bool seen = false;

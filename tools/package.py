@@ -16,6 +16,7 @@ FILES = [
     (ROOT / "README.md", "README.md"),
     (ROOT / "CREDITS.md", "CREDITS.md"),
     (ROOT / "LICENSE", "LICENSE"),
+    (ROOT / "NOTICE", "NOTICE"),
     (ROOT / "MODLOG.md", "MODLOG.md"),
     (ROOT / "docs" / "CONTRACT.md", "docs/CONTRACT.md"),
 ]

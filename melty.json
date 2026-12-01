@@ -17,7 +17,7 @@
   "launch": {"kind": "game"},
   "runtimeData": ["{localappdata}/BodycamCounty"],
   "test": {
-    "minutes": 3,
+    "minutes": 6,
     "checks": ["bodycam-linked", "overlay-drawn", "first-person", "call-started", "suspects-spawned"]
   },
   "notes": {
